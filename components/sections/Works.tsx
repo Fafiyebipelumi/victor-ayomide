@@ -1,95 +1,126 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Section } from "@/components/ui/Section";
-import { ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/Button";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { moreProjects, profile, projects, type Project } from "@/lib/data";
+import { Container } from "@/components/ui/Container";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { Reveal } from "@/components/ui/Reveal";
+import { ParallaxImage } from "@/components/motion/ParallaxImage";
+import { cn } from "@/lib/utils";
 
-const projects = [
-    {
-        title: "Amora",
-        role: "Lead UI/UX Designer",
-        outcome: "Increased user retention by 40%",
-        image: "https://image2url.com/r2/default/images/1770839346683-0bd2ffd7-1162-43b4-8868-ca58c1fe561d.jpeg",
-        color: "#ebf5ff",
-        link: "https://www.figma.com/file/tW3NR5mz4UL1MqdWrI2h1h?type=design"
-    },
-    {
-        title: "Roamly",
-        role: "Senior Designer",
-        outcome: "Redesigned mobile real estate for 100k+ users",
-        image: "https://image2url.com/r2/default/images/1770839378226-e0654bc5-4085-478d-8044-a9e9fd9ae60e.jpeg",
-        color: "#f3f4f6",
-        link: "https://www.figma.com/file/5pSwFKd3MNOKv0EslAyoMO?type=design"
-    },
-    // {
-    //     title: "Stellar SaaS",
-    //     role: "Design Lead",
-    //     outcome: "Streamlined workflow for creative teams",
-    //     image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=1600",
-    //     color: "#fff7ed",
-    // },
-    // {
-    //     title: "Lumina Health",
-    //     role: "Product Designer",
-    //     outcome: "Simplified patient management systems",
-    //     image: "https://images.unsplash.com/photo-1576091160550-2173bdd99625?auto=format&fit=crop&q=80&w=1600",
-    //     color: "#f0fdf4",
-    // },
-];
+function ProjectCard({ project, index, featured }: { project: Project; index: number; featured?: boolean }) {
+  const linkProps = project.external ? { target: "_blank", rel: "noopener noreferrer" } : {};
+
+  return (
+    <article className="group">
+      <Link href={project.href} {...linkProps} className="block" aria-label={`${project.title}: ${project.tagline}`}>
+        <ParallaxImage
+          src={project.cover.src}
+          alt={project.cover.alt}
+          priority={featured}
+          from={featured ? 0.88 : 0.92}
+          sizes={featured ? "(min-width: 1320px) 1224px, 100vw" : "(min-width: 768px) 50vw, 100vw"}
+          className={cn("rounded-[18px] md:rounded-[22px]", featured ? "aspect-[16/10]" : "aspect-[1600/1255]")}
+          imageClassName="transition-transform duration-[1.4s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+        >
+          <div className="pointer-events-none absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-paper/90 text-ink opacity-0 backdrop-blur transition-all duration-500 group-hover:opacity-100 md:right-6 md:top-6 md:h-12 md:w-12">
+            <ArrowUpRight size={18} className="transition-transform duration-500 group-hover:rotate-45" />
+          </div>
+        </ParallaxImage>
+      </Link>
+
+      <Reveal y={16}>
+        <div className="mt-5 grid grid-cols-12 items-baseline gap-x-4 gap-y-2">
+          <span className="eyebrow col-span-1 tabular-nums">0{index + 1}</span>
+          <div className={cn("col-span-11", featured && "md:col-span-6")}>
+            <h3 className="text-[22px] tracking-tight md:text-[26px]">
+              <Link href={project.href} {...linkProps}>
+                {project.title}
+                <span className="text-muted"> {project.tagline}</span>
+              </Link>
+            </h3>
+            <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-ink-soft text-pretty">{project.summary}</p>
+          </div>
+          <div
+            className={cn(
+              "col-span-11 col-start-2 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[14px] text-muted",
+              featured && "md:col-span-5 md:col-start-8 md:justify-end",
+            )}
+          >
+            <span>{project.category}</span>
+            <span>{project.platforms}</span>
+            <span className="tabular-nums">{project.year}</span>
+            {project.behance ? (
+              <a
+                href={project.behance}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/b inline-flex items-center gap-1 text-ink"
+              >
+                <span className="link-underline">Behance</span>
+                <ArrowUpRight
+                  size={13}
+                  className="transition-transform group-hover/b:-translate-y-0.5 group-hover/b:translate-x-0.5"
+                />
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </Reveal>
+    </article>
+  );
+}
 
 export default function Works() {
-    return (
-        <Section id="work" className="bg-background">
-            <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
-                <div className="max-w-2xl">
-                    <h2 className="text-sm font-semibold uppercase tracking-widest text-accent mb-4">Selected Works</h2>
-                    <h3 className="text-4xl md:text-5xl font-bold tracking-tight text-balance">
-                        Crafting digital solutions with <br className="hidden md:block" /> focus on <span className="text-muted-foreground">purpose and impact.</span>
-                    </h3>
-                </div>
-                <Button variant="secondary" className="rounded-full">
-                    View All Projects
-                </Button>
+  const [featured, ...rest] = projects;
+
+  return (
+    <section id="work" className="pt-24 md:pt-36">
+      <Container>
+        <SectionHeader index="01" title="Selected work" aside="2024 – 2026" />
+
+        <div className="mt-10 md:mt-14">
+          <ProjectCard project={featured} index={0} featured />
+        </div>
+
+        <div className="mt-16 grid gap-16 md:mt-24 md:grid-cols-2 md:gap-x-6 md:gap-y-20">
+          {rest.map((project, i) => (
+            <div key={project.slug} className={cn(i % 2 === 1 && "md:mt-24")}>
+              <ProjectCard project={project} index={i + 1} />
             </div>
+          ))}
+        </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-                {projects.map((project, index) => (
-                    <motion.div
-                        key={project.title}
-                        initial={{ opacity: 0, y: 30 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: index * 0.1 }}
-                        viewport={{ once: true }}
-                        className="group cursor-pointer"
-                    >
-                        <div
-                            className="relative aspect-[4/3] rounded-3xl overflow-hidden mb-6 bg-muted transition-transform duration-500 group-hover:scale-[0.98]"
-                        >
-                            <img
-                                src={project.image}
-                                alt={project.title}
-                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-90 group-hover:opacity-100"
-                            />
-                            <div className="absolute inset-0 bg-black/10 transition-opacity group-hover:opacity-0" />
-
-                            <Link href={project.link} className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity translate-y-2 group-hover:translate-y-0 duration-300">
-                                <div className="w-12 h-12 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-black">
-                                    <ArrowUpRight size={20} />
-                                </div>
-                            </Link>
-                        </div>
-
-                        <div className="flex justify-between items-start">
-                            <div>
-                                <h4 className="text-2xl font-bold mb-1 group-hover:text-accent transition-colors">{project.title}</h4>
-                                <p className="text-muted-foreground font-medium">{project.role} • {project.outcome}</p>
-                            </div>
-                        </div>
-                    </motion.div>
-                ))}
-            </div>
-        </Section>
-    );
+        <div className="mt-24 md:mt-32">
+          <Reveal className="flex items-baseline justify-between">
+            <h3 className="eyebrow !text-ink">More projects</h3>
+            <span className="eyebrow">Case studies on request</span>
+          </Reveal>
+          <ul className="mt-5 border-t">
+            {moreProjects.map((p, i) => (
+              <li key={p.title}>
+                <Reveal delay={i * 0.08} y={20}>
+                  <a
+                    href={`mailto:${profile.email}?subject=${encodeURIComponent(`${p.title} case study`)}`}
+                    className="group grid grid-cols-12 items-baseline gap-4 border-b py-6 transition-colors hover:bg-surface/60 md:py-7"
+                  >
+                    <span className="col-span-12 text-[24px] tracking-tight transition-transform duration-500 group-hover:translate-x-2 md:col-span-3 md:text-[28px]">
+                      {p.title}
+                    </span>
+                    <span className="col-span-9 text-[15px] text-ink-soft md:col-span-6">{p.description}</span>
+                    <span className="col-span-3 flex items-center justify-end gap-3 text-[14px] text-muted">
+                      <span className="hidden sm:inline">{p.type}</span>
+                      <ArrowUpRight
+                        size={16}
+                        className="text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                      />
+                    </span>
+                  </a>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Container>
+    </section>
+  );
 }

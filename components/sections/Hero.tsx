@@ -1,94 +1,134 @@
 "use client";
 
-import { motion, Variants } from "framer-motion";
-import { Button } from "@/components/ui/Button";
-import { Section } from "@/components/ui/Section";
-import { ArrowRight } from "lucide-react";
+import { useRef } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion, useScroll, useTransform, type Variants } from "framer-motion";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { profile } from "@/lib/data";
+import { Container } from "@/components/ui/Container";
+import { LocalTime } from "@/components/ui/LocalTime";
 
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.3,
-    },
-  },
+const ease = [0.22, 1, 0.36, 1] as const;
+
+const line: Variants = {
+  hidden: { y: "110%" },
+  visible: (i: number) => ({ y: "0%", transition: { duration: 1.1, ease, delay: 0.15 + i * 0.09 } }),
 };
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.8,
-      ease: [0.21, 0.47, 0.32, 0.98],
-    },
-  },
+const fade: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: (d: number) => ({ opacity: 1, y: 0, transition: { duration: 0.9, ease, delay: d } }),
 };
+
+const headline = [
+  <>Designing calm,</>,
+  <>
+    <span className="text-muted">considered</span> products
+  </>,
+  <>for mobile &amp; web.</>,
+];
 
 export default function Hero() {
-  return (
-    <Section className="relative overflow-hidden pt-32 md:pt-48 pb-16 md:pb-32">
-      {/* Background Subtle Elements */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10 pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-accent/5 blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[30%] h-[30%] bg-accent/10 blur-[100px] rounded-full" />
-      </div>
+  const reduce = useReducedMotion();
+  const initial = reduce ? false : "hidden";
 
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="flex flex-col items-center text-center"
-      >
+  // As the hero scrolls away, the headline drifts up and fades a little.
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const headlineY = useTransform(scrollYProgress, [0, 1], [0, -140]);
+  const headlineOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.15]);
+
+  return (
+    <section ref={ref} className="relative pt-28 md:pt-36">
+      <Container>
         <motion.div
-          variants={itemVariants}
-          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-muted border border-border text-xs font-medium mb-8"
+          initial={initial}
+          animate="visible"
+          custom={0.05}
+          variants={fade}
+          className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-muted"
         >
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
+          <span className="flex items-center gap-2 text-ink">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-live opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-live" />
+            </span>
+            Available for full-time roles
           </span>
-          Currently available for new projects
+          <span>{profile.location}</span>
+          <LocalTime className="tabular-nums" />
         </motion.div>
 
         <motion.h1
-          variants={itemVariants}
-          className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight mb-8 text-balance text-gradient"
+          style={reduce ? undefined : { y: headlineY, opacity: headlineOpacity }}
+          className="mt-10 text-[clamp(2.9rem,9.2vw,8.75rem)] font-normal leading-[0.92] tracking-[-0.045em] md:mt-14"
         >
-          Designing digital <br /> experiences that{" "}
-          <span className="text-accent">matter.</span>
+          {headline.map((content, i) => (
+            <span key={i} className="block overflow-hidden pb-[0.06em]">
+              <motion.span className="block" custom={i} variants={line} initial={initial} animate="visible">
+                {content}
+              </motion.span>
+            </span>
+          ))}
         </motion.h1>
 
-        <motion.p
-          variants={itemVariants}
-          className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-12 text-balance leading-relaxed"
-        >
-          I'm Victor Ayomide, a UI/UX Designer and Creative Engineer
-          focused on building minimal, functional, and high-end digital
-          products.
-        </motion.p>
+        <div className="mt-12 grid gap-10 border-t pt-8 md:mt-20 md:grid-cols-12 md:gap-6">
+          <motion.p
+            initial={initial}
+            animate="visible"
+            custom={0.55}
+            variants={fade}
+            className="max-w-md text-[17px] leading-relaxed text-ink-soft text-pretty md:col-span-5"
+          >
+            I&apos;m Victor Ayomide Awesu, a product designer with {profile.years} years of experience
+            turning complex ideas into clear, intuitive interfaces, from fintech and travel to productivity tools.
+          </motion.p>
 
-        <motion.div
-          variants={itemVariants}
-          className="flex flex-col sm:flex-row items-center gap-4"
-        >
-          <Link href={"/#work"}>
-            <Button size="lg" className="group">
-              View My Work
-              <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </Button>
-          </Link>
-          <Link href={"/#about"}>
-            <Button variant="secondary" size="lg">
-              About Me
-            </Button>
-          </Link>
-        </motion.div>
-      </motion.div>
-    </Section>
+          <motion.dl
+            initial={initial}
+            animate="visible"
+            custom={0.65}
+            variants={fade}
+            className="grid grid-cols-3 gap-6 md:col-span-4 md:col-start-7"
+          >
+            {[
+              { k: "Experience", v: `${profile.years} years` },
+              { k: "Products", v: "6 designed" },
+              { k: "Platforms", v: "Mobile · Web" },
+            ].map((s) => (
+              <div key={s.k}>
+                <dt className="eyebrow">{s.k}</dt>
+                <dd className="mt-2 text-[15px]">{s.v}</dd>
+              </div>
+            ))}
+          </motion.dl>
+
+          <motion.div
+            initial={initial}
+            animate="visible"
+            custom={0.75}
+            variants={fade}
+            className="flex items-start gap-3 md:col-span-2 md:col-start-11 md:flex-col md:items-end"
+          >
+            <Link
+              href="#work"
+              className="group inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[14px] text-paper transition-transform hover:scale-[1.02]"
+            >
+              View work
+              <ArrowDownRight size={15} className="transition-transform duration-300 group-hover:translate-y-0.5" />
+            </Link>
+            <a
+              href={profile.behance}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-1.5 px-1 py-2.5 text-[14px] text-ink-soft hover:text-ink"
+            >
+              <span className="link-underline">Behance</span>
+              <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
+          </motion.div>
+        </div>
+      </Container>
+    </section>
   );
 }

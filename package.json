@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "cv": "\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf=public/Victor-Ayomide-Awesu-CV.pdf \"file://$PWD/cv/cv.html\""
   },
   "dependencies": {
     "clsx": "^2.1.1",

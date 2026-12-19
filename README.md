@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Victor Ayomide Awesu | Portfolio
 
-## Getting Started
+Portfolio site for Victor Ayomide Awesu, product designer. Built with Next.js 16, Tailwind CSS v4 and Framer Motion.
 
-First, run the development server:
+## Develop
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Editing content
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+All copy lives in [`lib/data.ts`](lib/data.ts): profile, social links, projects, experience, capabilities and tools.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Featured projects** (`projects`): the first one is shown full-width. Any project with a `caseStudy` gets its own page at `/work/<slug>`; others link out (`external: true`).
+- **More projects** (`moreProjects`): text-only rows for work without public visuals.
+- Images live in `public/work/` and `public/images/`.
 
-## Learn More
+## Résumé / CV
 
-To learn more about Next.js, take a look at the following resources:
+The CV source is [`cv/cv.html`](cv/cv.html). After editing it, regenerate the PDF the site links to (`public/Victor-Ayomide-Awesu-CV.pdf`) with:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run cv
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+(Uses Google Chrome in headless mode; the script assumes the default macOS install path.)
