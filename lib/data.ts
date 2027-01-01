@@ -5,7 +5,7 @@ export const profile = {
   location: "Lagos, Nigeria",
   timeZone: "Africa/Lagos",
   email: "victorawesu04@gmail.com",
-  years: 4,
+  years: 3,
   resume: "/Victor-Ayomide-Awesu-CV.pdf",
   behance: "https://www.behance.net/victorawesu",
 };

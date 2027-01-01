@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s | Victor Ayomide Awesu",
   },
   description:
-    "Product designer with 4 years of experience crafting calm, considered mobile and web products. Based in Lagos, Nigeria.",
+    "Product designer with 3 years of experience crafting calm, considered mobile and web products. Based in Lagos, Nigeria.",
   openGraph: {
     title: "Victor Ayomide Awesu | Product Designer",
     description: "Calm, considered mobile and web products. Selected work: Planner, Amora, Roamly.",
